@@ -16,7 +16,6 @@ import (
 
 // Listar todos os itens
 func ListItens(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
 	repository := repositories.NewItemRepository()
 	items, err := repository.ListAll()
 	if err != nil {
@@ -28,7 +27,6 @@ func ListItens(w http.ResponseWriter, r *http.Request) {
 
 // Buscar um único item pelo id (via query string: ?id=1)
 func GetItem(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
 	vars := mux.Vars(r)
 	idStr := vars["id"]
 	if idStr == "" {
@@ -50,7 +48,6 @@ func GetItem(w http.ResponseWriter, r *http.Request) {
 
 // Buscar um item pelo campo "codigo"
 func GetItemByCodigo(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
 	vars := mux.Vars(r)
 	cod := vars["codigo"]
 	if cod == "" {
@@ -68,7 +65,6 @@ func GetItemByCodigo(w http.ResponseWriter, r *http.Request) {
 
 // Criar um novo item (envie JSON via POST)
 func CreateItem(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
 	var item models.Item
 	if err := json.NewDecoder(r.Body).Decode(&item); err != nil {
 		http.Error(w, "Erro ao decodificar o item", http.StatusBadRequest)
@@ -90,7 +86,6 @@ func CreateItem(w http.ResponseWriter, r *http.Request) {
 
 // Atualizar um item (envie JSON via PUT, com o campo id preenchido)
 func UpdateItem(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
 	var item models.Item
 	if err := json.NewDecoder(r.Body).Decode(&item); err != nil {
 		http.Error(w, "Erro ao decodificar o item", http.StatusBadRequest)
