@@ -19,3 +19,26 @@ func (r *ItemRepository) ListAll() ([]models.Item, error) {
 	}
 	return items, nil
 }
+
+func (r *ItemRepository) GetById(id int) (models.Item, error) {
+	var item models.Item
+	if err := config.Database.First(&item, id).Error; err != nil {
+		return models.Item{}, err
+	}
+	return item, nil
+}
+
+func (r *ItemRepository) GetByCod(cod string) (models.Item, error) {
+	var item models.Item
+	if err := config.Database.Where("codigo = ?", cod).First(&item).Error; err != nil {
+		return models.Item{}, err
+	}
+	return item, nil
+}
+
+func (r *ItemRepository) CreateItem(createdItem *models.Item) (models.Item, error) {
+	if err := config.Database.Create(createdItem).Error; err != nil {
+		return models.Item{}, err
+	}
+	return *createdItem, nil
+}

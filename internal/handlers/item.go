@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"errors"
 	"myapi/internal/config"
 	"myapi/internal/models"
 	"myapi/internal/repositories"
@@ -10,6 +11,7 @@ import (
 	"strconv"
 
 	"github.com/gorilla/mux"
+	"gorm.io/gorm"
 )
 
 // ==================== HANDLERS PARA ITENS ====================
@@ -25,25 +27,38 @@ func ListItens(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(items)
 }
 
-// Buscar um único item pelo id (via query string: ?id=1)
+// Buscar um único item pelo id (path param: /api/itens/{id})
 func GetItem(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
 	vars := mux.Vars(r)
 	idStr := vars["id"]
 	if idStr == "" {
 		http.Error(w, "ID não fornecido", http.StatusBadRequest)
 		return
 	}
+
 	id, err := strconv.Atoi(idStr)
-	if err != nil {
+	if err != nil || id <= 0 {
 		http.Error(w, "ID inválido", http.StatusBadRequest)
 		return
 	}
-	var item models.Item
-	if err := config.Database.First(&item, id).Error; err != nil {
-		http.Error(w, "Item não encontrado", http.StatusNotFound)
+
+	repository := repositories.NewItemRepository()
+	item, err := repository.GetById(id)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			http.Error(w, "item não encontrado", http.StatusNotFound)
+			return
+		}
+		http.Error(w, "erro ao buscar item", http.StatusInternalServerError)
 		return
 	}
-	json.NewEncoder(w).Encode(item)
+
+	if err := json.NewEncoder(w).Encode(item); err != nil {
+		http.Error(w, "erro ao serializar resposta", http.StatusInternalServerError)
+		return
+	}
 }
 
 // Buscar um item pelo campo "codigo"
@@ -54,33 +69,36 @@ func GetItemByCodigo(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Código não fornecido", http.StatusBadRequest)
 		return
 	}
-	var item models.Item
-	// Busca o item onde o campo "codigo" é igual ao valor fornecido
-	if err := config.Database.Where("codigo = ?", cod).First(&item).Error; err != nil {
-		http.Error(w, "Item não encontrado", http.StatusNotFound)
+	repository := repositories.NewItemRepository()
+	item, err := repository.GetByCod(cod)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			http.Error(w, "item não encontrado", http.StatusNotFound)
+			return
+		}
+		http.Error(w, "erro ao buscar item", http.StatusInternalServerError)
 		return
 	}
+
 	json.NewEncoder(w).Encode(item)
 }
 
 // Criar um novo item (envie JSON via POST)
 func CreateItem(w http.ResponseWriter, r *http.Request) {
 	var item models.Item
-	if err := json.NewDecoder(r.Body).Decode(&item); err != nil {
-		http.Error(w, "Erro ao decodificar o item", http.StatusBadRequest)
+
+	if _, err := services.CreateItem(&item); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	createdItem, err := services.CreateItem(&item)
+	repository := repositories.NewItemRepository()
+	createdItem, err := repository.CreateItem(&item)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-	if err := config.Database.Create(&createdItem).Error; err != nil {
-		http.Error(w, "Erro ao criar o item", http.StatusInternalServerError)
-		return
-	}
 	json.NewEncoder(w).Encode(createdItem)
 }
 
