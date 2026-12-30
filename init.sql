@@ -1,5 +1,4 @@
--- Cria a tabela "itens"
-CREATE TABLE IF NOT EXISTS itens (
+CREATE TABLE IF NOT EXISTS items (
     id SERIAL PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     codigo VARCHAR(50) NOT NULL UNIQUE,
@@ -8,8 +7,7 @@ CREATE TABLE IF NOT EXISTS itens (
     quantidade INTEGER NOT NULL
 );
 
--- Insere 50 itens com dados exemplares
-INSERT INTO itens (nome, codigo, descricao, preco, quantidade) VALUES
+INSERT INTO items (nome, codigo, descricao, preco, quantidade) VALUES
 ('Teclado Mecânico', 'TEC001', 'Teclado mecânico com retroiluminação', 150.00, 20),
 ('Mouse Óptico', 'MOU002', 'Mouse óptico sem fio', 80.00, 50),
 ('Monitor LED 24"', 'MON003', 'Monitor LED Full HD de 24 polegadas', 700.00, 15),
@@ -59,22 +57,20 @@ INSERT INTO itens (nome, codigo, descricao, preco, quantidade) VALUES
 ('Leitor de Cartões', 'LEI047', 'Leitor de cartões multi-formato', 200.00, 30),
 ('Teclado Gamer RGB', 'TEC048', 'Teclado gamer com iluminação RGB', 250.00, 20),
 ('Mouse Sem Fio', 'MOU049', 'Mouse sem fio ergonômico', 130.00, 40),
-('Hub USB 4 Portas', 'HUB050', 'Hub USB com 4 portas e suporte para USB 3.0', 100.00, 50);
+('Hub USB 4 Portas', 'HUB050', 'Hub USB com 4 portas e suporte para USB 3.0', 100.00, 50)
+ON CONFLICT (codigo) DO NOTHING;
 
---------------------------------------------------
-
--- Cria a tabela "categorias"
-CREATE TABLE IF NOT EXISTS categoria (
+CREATE TABLE IF NOT EXISTS categorias (
     id SERIAL PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     codigo VARCHAR(50) NOT NULL UNIQUE,
     descricao VARCHAR(300)
 );
 
--- Insere 5 categorias de produtos
-INSERT INTO categoria (nome, codigo, descricao) VALUES
+INSERT INTO categorias (nome, codigo, descricao) VALUES
 ('Eletrônicos', 'ELEC', 'Produtos eletrônicos em geral.'),
 ('Periféricos', 'PERI', 'Acessórios e periféricos para computadores.'),
 ('Informática', 'INFO', 'Componentes e equipamentos de informática.'),
-('Acessórios', 'ACCS', 'Diversos acessórios para dispositivos.'), 
-('Eletrodomésticos', 'ELET', 'Eletrodomésticos para uso residencial.');
+('Acessórios', 'ACCS', 'Diversos acessórios para dispositivos.'),
+('Eletrodomésticos', 'ELET', 'Eletrodomésticos para uso residencial.')
+ON CONFLICT (codigo) DO NOTHING;

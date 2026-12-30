@@ -20,6 +20,6 @@ func ConnectDatabase() {
 	Database = db
 
 	// AutoMigrate para criar/ajustar tabelas
-	Database.AutoMigrate(&models.Iten{})
+	Database.AutoMigrate(&models.Item{})
 	Database.AutoMigrate(&models.Categoria{})
 }
